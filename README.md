@@ -52,9 +52,3 @@ cmake --build build -j
 | `23_memory_order/main.cpp` | 内存序：`relaxed` 纯计数、`release`/`acquire` 发布订阅传递非原子数据、默认 `seq_cst` |
 | `24_producer_consumer/main.cpp` | 线程安全队列 `ThreadSafeQueue<T>`：`mutex` + 条件变量、`close()` 关闭语义、多消费者 |
 | `25_thread_pool/main.cpp` | 固定大小线程池：任务队列 + `packaged_task` + `future` 取结果、`submit` 转发任意可调用对象、优雅关闭 |
-
-### 说明
-
-- `02_object_lifetime`、`03_copy_control` 目前是空目录（git 不记录空目录），内容已并入 01 和 04-05。
-- 每个 `CMakeLists.txt` 只有一行 `add_executable(目标名 main.cpp)`，新增主题时复制一份、改目标名、在 `stage1_core/CMakeLists.txt` 里加一行 `add_subdirectory`。
-- 编译产物（`build/`、`*.o`）已被 `.gitignore` 忽略。
