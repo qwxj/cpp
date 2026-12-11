@@ -1,0 +1,22 @@
+
+# CMake build
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Executables and libraries
+*.o
+*.a
+*.so
+*.out
+
+# IDE
+.vscode/
+.idea/
+
+# Debug
+core
+core.*

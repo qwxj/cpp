@@ -1,0 +1,8 @@
+add_subdirectory(01_memory_model)
+add_subdirectory(04_move_semantics)
+add_subdirectory(05_smart_pointer)
+add_subdirectory(06_robot_data)
+add_subdirectory(07-lambda)
+add_subdirectory(08_functor)
+add_subdirectory(09_template)
+add_subdirectory(10_class_template)
