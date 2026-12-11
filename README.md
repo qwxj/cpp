@@ -1,0 +1,60 @@
+# cpp
+
+C++ 学习代码，第一阶段（C++ 核心）25 个主题。每个主题一个目录，目录里一个 `main.cpp` + 一个 `CMakeLists.txt`，跑起来看输出即可。
+
+## 编译运行
+
+```bash
+cd modern-cpp-learning
+cmake -S . -B build
+cmake --build build -j
+./build/stage1_core/07-lambda/lambda        # 产物在 build/stage1_core/<目录>/<目标名>
+```
+
+只编一个：`cmake --build build --target lambda`
+
+## 文件说明
+
+### modern-cpp-learning/
+
+| 文件 | 内容 |
+|---|---|
+| `CMakeLists.txt` | 根构建脚本：C++17、`-Wall -Wextra -Wpedantic`、Debug |
+| `README.md` | 各主题要点笔记 + 每份代码的预期输出 |
+| `stage1_core/CMakeLists.txt` | 逐个 `add_subdirectory`，新主题目录在这里登记 |
+| `stage2_cpp17/` | 第二阶段（C++11/14/17 特性）预留，暂空 |
+| `projects/` | 综合小项目预留，暂空 |
+
+### stage1_core/（第一阶段 01-25）
+
+| 文件 | 内容 |
+|---|---|
+| `01_memory_model/main.cpp` | 四种存储期：全局、栈、静态、堆；`new`/`delete` 基本用法，打印各自的存活范围 |
+| `04_move_semantics/main.cpp` | 自写 `Buffer` 类：普通构造、拷贝构造、移动构造，观察深拷贝开销与 `std::move` 后源对象被置空 |
+| `05_smart_pointer/main.cpp` | `unique_ptr` 的创建、以 `const&` 传参、`std::move` 转移所有权、`reset` 释放 |
+| `06_robot_data/main.cpp` | 机器人传感器数据场景：`shared_ptr` 发布数据，靠构造/析构打印观察引用计数与释放时机 |
+| `07-lambda/main.cpp` | lambda 五种捕获、`mutable`、初始化捕获搬移 move-only 对象、泛型 lambda、喂给 STL 算法、`std::function` 回调表 |
+| `08_functor/main.cpp` | 函数对象：重载 `operator()`、有状态仿函数、标准仿函数（`plus`/`greater`/`less`）、比较器，与 lambda 等价对照 |
+| `09_template/main.cpp` | 函数模板：类型推导、显式指定实参、多类型参数、非类型参数 `int N`、默认模板参数 |
+| `10_class_template/main.cpp` | 类模板 `Stack<T>`、成员函数类外定义、成员函数模板、C++17 CTAD |
+| `11_specialization/main.cpp` | 模板全特化、指针与 `pair` 的偏特化、函数模板全特化、匹配优先级 |
+| `12_variadic/main.cpp` | 可变参数模板：`sizeof...`、C++17 折叠表达式、C++11 递归展开、`std::forward` 完美转发 |
+| `13_exception/main.cpp` | 异常：`throw`/`try`/`catch`、自定义异常重写 `what()`、多 catch 的匹配顺序、栈展开时的析构 |
+| `14_raii/main.cpp` | RAII：文件句柄封装、通用 `ScopeGuard`、`unique_ptr` 管理数组，验证异常路径下析构仍执行 |
+| `15_containers/main.cpp` | 序列容器：`vector`/`deque`/`list` 的增删查改、`reserve`、`emplace_back`、选型建议 |
+| `16_associative/main.cpp` | 关联容器：`map`/`unordered_map`/`set`，`[]` 查询会插入的坑、`find` 用法、哈希表遍历无序 |
+| `17_ringbuffer/main.cpp` | 自写 `RingBuffer<T, N>`：定长数组、`head`/`tail`/`size`、自定义迭代器支持 range-for |
+| `18_iterator/main.cpp` | 迭代器与失效：正向/反向/范围 for、`vector` 扩容后指针失效、遍历中 `erase` 的正确写法、`map` 两种删除 |
+| `19_thread/main.cpp` | `std::thread`：创建、`join`、`joinable`、按值传参、`std::ref` 传引用、多线程分段求和 |
+| `20_mutex/main.cpp` | `mutex`/`lock_guard`/`unique_lock`：数据竞争丢更新、加锁后的确定结果、`defer_lock`/`adopt_lock`、`std::lock` 防死锁 |
+| `21_condition_variable/main.cpp` | 条件变量：`wait` 带谓词、生产者和消费者的队列实现、虚假唤醒与丢失唤醒的处理 |
+| `22_atomic/main.cpp` | `atomic<int>`：原子自增、`load`/`store`/`fetch_add`/`fetch_sub`、CAS `compare_exchange_weak` |
+| `23_memory_order/main.cpp` | 内存序：`relaxed` 纯计数、`release`/`acquire` 发布订阅传递非原子数据、默认 `seq_cst` |
+| `24_producer_consumer/main.cpp` | 线程安全队列 `ThreadSafeQueue<T>`：`mutex` + 条件变量、`close()` 关闭语义、多消费者 |
+| `25_thread_pool/main.cpp` | 固定大小线程池：任务队列 + `packaged_task` + `future` 取结果、`submit` 转发任意可调用对象、优雅关闭 |
+
+### 说明
+
+- `02_object_lifetime`、`03_copy_control` 目前是空目录（git 不记录空目录），内容已并入 01 和 04-05。
+- 每个 `CMakeLists.txt` 只有一行 `add_executable(目标名 main.cpp)`，新增主题时复制一份、改目标名、在 `stage1_core/CMakeLists.txt` 里加一行 `add_subdirectory`。
+- 编译产物（`build/`、`*.o`）已被 `.gitignore` 忽略。
