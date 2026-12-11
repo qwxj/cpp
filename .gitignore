@@ -12,3 +12,4 @@ cmake_install.cmake
 .idea/
 core
 core.*
+stage1_core/CMakeLists.txt.bak
