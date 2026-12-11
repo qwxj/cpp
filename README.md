@@ -52,3 +52,4 @@ cmake --build build -j
 | `23_memory_order/main.cpp` | 内存序：`relaxed` 纯计数、`release`/`acquire` 发布订阅传递非原子数据、默认 `seq_cst` |
 | `24_producer_consumer/main.cpp` | 线程安全队列 `ThreadSafeQueue<T>`：`mutex` + 条件变量、`close()` 关闭语义、多消费者 |
 | `25_thread_pool/main.cpp` | 固定大小线程池：任务队列 + `packaged_task` + `future` 取结果、`submit` 转发任意可调用对象、优雅关闭 |
+| `26_boost_lockfree/main.cpp` | Boost.Lockfree 用法：`spsc_queue` 单生产者单消费者、`queue` 多生产者多消费者、`consume_all` 批量清空、`stack` 无锁栈 |
