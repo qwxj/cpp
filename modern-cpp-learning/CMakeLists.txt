@@ -27,3 +27,6 @@ endif()
 
 # 第一阶段：C++ 核心进阶
 add_subdirectory(stage1_core)
+
+# 第二阶段：C++11 / 14 / 17 特性
+add_subdirectory(stage2_cpp17)
