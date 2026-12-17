@@ -1,0 +1,32 @@
+
+cmake_minimum_required(VERSION 3.16)
+
+project(linux_network_learning)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_compile_options(-Wall -Wextra -O0 -g)
+
+# file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
+#    "01_socket/*.cpp"
+#    "02_io_multiplexing/*.cpp"
+#    "03_epoll_modes/*.cpp"
+#    "04_event_notification/*.cpp"
+#    "05_tcp_epoll_server/*.cpp"
+#)
+
+add_executable(tcp_server 01_socket/tcp_server.cpp)
+add_executable(tcp_client 01_socket/tcp_client.cpp)
+
+
+foreach(SOURCE ${SOURCES})
+
+    get_filename_component(TARGET_NAME ${SOURCE} NAME_WE)
+
+    string(REPLACE "/" "_" TARGET_NAME ${SOURCE})
+    string(REPLACE ".cpp" "" TARGET_NAME ${TARGET_NAME})
+
+    add_executable(${TARGET_NAME} ${SOURCE})
+
+endforeach()
