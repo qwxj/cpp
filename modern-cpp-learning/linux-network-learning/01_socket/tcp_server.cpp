@@ -40,57 +40,59 @@ int main()
 
     std::cout<<"listen port 8080"<<std::endl;
 
-    sockaddr_in client_addr{};
-    socklen_t client_len = sizeof(client_addr);
-    int client_fd = accept(server_fd, (sockaddr*)&client_addr, &client_len);
+    while(true){
+        sockaddr_in client_addr{};
+        socklen_t client_len = sizeof(client_addr);
+        int client_fd = accept(server_fd, (sockaddr*)&client_addr, &client_len);
 
-    if(client_fd == -1)
-    {
-        perror("accept");
-        close(server_fd);
-        return -1;
-    }
+        if(client_fd == -1)
+        {
+            perror("accept");
+            close(server_fd);
+            return -1;
+        }
 
-    std::cout << "Client connected: "
-              << inet_ntoa(client_addr.sin_addr)
-              << std::endl;
+        std::cout << "Client connected: "
+                << inet_ntoa(client_addr.sin_addr)
+                << std::endl;
 
-    char buffer[1024]{};
+        char buffer[1024]{};
 
-    int recv_len = recv(
-        client_fd,
-        buffer,
-        sizeof(buffer) - 1,
-        0
-    );
-
-
-    if (recv_len > 0)
-    {
-        std::cout << "Received: "
-                  << buffer << std::endl;
-
-        const char* response = "Hello Client! here is server.";
-
-        send(
+        int recv_len = recv(
             client_fd,
-            response,
-            strlen(response),
+            buffer,
+            sizeof(buffer) - 1,
             0
         );
-    }
-    else if (recv_len == 0)
-    {
-        std::cout << "Client disconnected"
-                  << std::endl;
-    }
-    else
-    {
-        perror("recv");
-    }
 
 
-    close(client_fd);
+        if (recv_len > 0)
+        {
+            std::cout << "Received: "
+                    << buffer << std::endl;
+
+            const char* response = "Hello Client! here is server.";
+
+            send(
+                client_fd,
+                response,
+                strlen(response),
+                0
+            );
+        }
+        else if (recv_len == 0)
+        {
+            std::cout << "Client disconnected"
+                    << std::endl;
+        }
+        else
+        {
+            perror("recv");
+        }
+
+
+        close(client_fd);
+    }
     close(server_fd);
 
     return 0;
