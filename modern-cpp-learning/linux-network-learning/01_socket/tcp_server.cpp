@@ -7,6 +7,8 @@
 #include <arpa/inet.h>
 #include<unistd.h>
 
+#include "tcp_protocol.h"
+
 int main()
 {
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -56,42 +58,30 @@ int main()
                 << inet_ntoa(client_addr.sin_addr)
                 << std::endl;
 
-        char buffer[1024]{};
+        char buffer[1025]{};
 
-        int recv_len = recv(
-            client_fd,
-            buffer,
-            sizeof(buffer) - 1,
-            0
-        );
-
-
-        if (recv_len > 0)
+        while (true)
         {
-            std::cout << "Received: "
-                    << buffer << std::endl;
+            if (!recv_message(client_fd, buffer, 1024))
+            {
+                std::cout << "Client disconnected or receive failed"
+                        << std::endl;
+                break;
+            }
 
-            const char* response = "Hello Client! here is server.";
+            std::cout << "Received: " << buffer << std::endl;
 
-            send(
-                client_fd,
-                response,
-                strlen(response),
-                0
-            );
+            const char* response = "Server received";
+
+            if (!send_message(
+                    client_fd,
+                    response,
+                    strlen(response)))
+            {
+                perror("send_message");
+                break;
+            }
         }
-        else if (recv_len == 0)
-        {
-            std::cout << "Client disconnected"
-                    << std::endl;
-        }
-        else
-        {
-            perror("recv");
-        }
-
-
-        close(client_fd);
     }
     close(server_fd);
 

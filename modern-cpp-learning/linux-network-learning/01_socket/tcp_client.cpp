@@ -3,6 +3,7 @@
 #include <sys/socket.h>
 #include<arpa/inet.h>
 #include <unistd.h>
+#include "tcp_protocol.h"
 
 
 int main()
@@ -28,25 +29,35 @@ int main()
     }
     std::cout << "connected to server"<< std::endl;
 
-    const char* message = "Hello Server!";
+    const char* messages[] = {
+        "temperature=25",
+        "humidity=60"
+    };
 
-    send(client_fd, message, strlen(message), 0);
 
-    char buffer[1024]{};
+    char buffer[1025]{};
 
-    int recv_len = recv(client_fd, buffer, sizeof(buffer) - 1, 0);
-
-    if (recv_len > 0)
+    for (const char* message : messages)
     {
-        std::cout<<"Server response: "<< buffer << std::endl;
-    }
-    else if (recv_len == 0)
-    {
-        std::cout<<"Server closed connection"<< std::endl;
-    }
-    else
-    {
-        perror("recv");
+        // 发送一条完整消息
+        if (!send_message(
+                client_fd,
+                message,
+                strlen(message)))
+        {
+            std::cerr << "Send failed" << std::endl;
+            break;
+        }
+
+        // 接收服务端响应
+        if (!recv_message(client_fd, buffer, 1024))
+        {
+            std::cerr << "Receive failed" << std::endl;
+            break;
+        }
+
+        std::cout << "Server response: "
+                  << buffer << std::endl;
     }
     close(client_fd);
     return 0;
