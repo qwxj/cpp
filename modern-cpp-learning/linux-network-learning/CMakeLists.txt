@@ -19,6 +19,7 @@ add_compile_options(-Wall -Wextra -O0 -g)
 add_executable(tcp_server 01_socket/tcp_server.cpp)
 add_executable(tcp_client 01_socket/tcp_client.cpp)
 add_executable(select_demo 02_io_multiplexing/select_demo.cpp)
+add_executable(poll_demo 02_io_multiplexing/poll_demo.cpp)
 
 
 foreach(SOURCE ${SOURCES})
