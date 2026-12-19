@@ -53,3 +53,32 @@ cmake --build build -j
 | `24_producer_consumer/main.cpp` | 线程安全队列 `ThreadSafeQueue<T>`：`mutex` + 条件变量、`close()` 关闭语义、多消费者 |
 | `25_thread_pool/main.cpp` | 固定大小线程池：任务队列 + `packaged_task` + `future` 取结果、`submit` 转发任意可调用对象、优雅关闭 |
 | `26_boost_lockfree/main.cpp` | Boost.Lockfree 用法：`spsc_queue` 单生产者单消费者、`queue` 多生产者多消费者、`consume_all` 批量清空、`stack` 无锁栈 |
+
+### linux-network-learning/（Linux 网络编程）
+
+Linux 下 socket 与 I/O 多路复用的学习代码，位于 `modern-cpp-learning/linux-network-learning/`，由 `modern-cpp-learning/CMakeLists.txt` 里的 `add_subdirectory(linux-network-learning)` 接入。
+
+| 文件 | 内容 |
+|---|---|
+| `CMakeLists.txt` | 构建脚本：C++17、`-Wall -Wextra -O0 -g`；已登记 6 个可执行目标：`tcp_server`、`tcp_client`、`select_demo`、`poll_demo`、`epoll_server`、`epoll_server_et` |
+| `01_socket/tcp_protocol.h` | 应用层消息协议：`send_all`/`recv_all` 循环收发、处理 EINTR 与短读写；`send_message`/`recv_message` 用 4 字节大端长度头 + 消息体，解决 TCP 粘包/半包，并限制最大长度防越界 |
+| `01_socket/tcp_server.cpp` | 阻塞式 TCP 服务端：socket → bind(8080) → listen(5) → accept 循环；每个连接循环 `recv_message`，收到后回 `"Server received"` |
+| `01_socket/tcp_client.cpp` | TCP 客户端：connect 127.0.0.1:8080，依次发送 `temperature=25`、`humidity=60`，并读取服务端响应 |
+| `01_socket/udp_demo.cpp` | 空文件（待写） |
+| `02_io_multiplexing/select_demo.cpp` | select 多路复用：`FD_ZERO`/`FD_SET`/`select` 管理监听 socket 与客户端；客户端存 `clients[FD_SETSIZE]`，fd 超过 FD_SETSIZE 会拒绝 |
+| `02_io_multiplexing/poll_demo.cpp` | poll 多路复用：`pollfd` 数组动态增删，处理 POLLIN 与异常事件，断开后从数组删除 |
+| `02_io_multiplexing/epoll_server.cpp` | epoll 水平触发（LT）：`epoll_create1`/`epoll_ctl`/`epoll_wait`；监听 socket 与客户端都注册 EPOLLIN，客户端带 EPOLLIN 与 EPOLLRDHUP，并处理 EPOLLERR/EPOLLHUP/EPOLLRDHUP |
+| `02_io_multiplexing/epoll_server_et.cpp` | epoll 边缘触发（ET）：`set_nonblocking` 把 socket 设为非阻塞，监听 socket 用 EPOLLIN 与 EPOLLET 并在 accept 循环里读到 EAGAIN，客户端同样 ET 循环 recv |
+| `03_epoll_modes/epoll_lt.cpp`、`epoll_et.cpp` | 空文件（待写） |
+| `04_event_notification/eventfd_demo.cpp`、`timerfd_demo.cpp`、`signal_demo.cpp` | 空文件（待写） |
+| `05_tcp_epoll_server/main.cpp`、`server.cpp`、`server.h` | 空文件（待写） |
+
+编译运行（需要 Linux 环境）：
+
+```bash
+cd modern-cpp-learning
+cmake -S . -B build
+cmake --build build --target tcp_server tcp_client select_demo poll_demo epoll_server epoll_server_et -j
+./build/linux-network-learning/tcp_server      # 另开终端运行 ./build/linux-network-learning/tcp_client
+./build/linux-network-learning/select_demo     # 其余同理
+```
