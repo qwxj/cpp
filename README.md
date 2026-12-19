@@ -82,3 +82,36 @@ cmake --build build --target tcp_server tcp_client select_demo poll_demo epoll_s
 ./build/linux-network-learning/tcp_server      # 另开终端运行 ./build/linux-network-learning/tcp_client
 ./build/linux-network-learning/select_demo     # 其余同理
 ```
+
+### modern-cpp-learning/python/（Python 进程间通信）
+
+用 Python 练习 Linux 进程间通信（IPC），不参与 CMake 构建，直接用 `python3` 运行。
+
+| 文件 | 内容 |
+|---|---|
+| `pipe_demo.py` | 匿名管道：`os.pipe()` + `os.fork()`，子进程从读端取数据，父进程往写端写 `Hello from parent process`，最后 `waitpid` 等子进程结束 |
+| `send.py`、`recv.py` | 命名管道（FIFO）：使用当前目录下的 `./my_fifo`；`send.py` 以 `O_WRONLY` 打开，连续发 5 条 `Hello from sender: i`（间隔 1 秒）；`recv.py` 以 `O_RDONLY` 打开循环读，读到空数据表示发送端关闭。FIFO 文件需先用 `mkfifo my_fifo` 创建 |
+| `writer.py`、`reader.py` | 共享内存（`multiprocessing.shared_memory`，名字 `my_shared_memory`，1024 字节）：第 0 字节是状态机（0 空闲 / 1 数据就绪 / 2 等待接收端连接 / 3 发送结束），第 1~4 字节用 `struct` 的 `I` 存数据长度，第 5 字节起是数据正文；writer 连续写 5 帧 `Frame-i: temperature=...` 并等 reader 把状态清 0，结束时置 3 并等 4，最后 `close` + `unlink` |
+| `03_semaphore/sender.py`、`receiver.py` | 共享内存 `ipc_demo_shm`（256 字节，前 4 字节长度 + UTF-8 数据）配合 POSIX 命名信号量同步：通过 `ctypes` 调 `libc.so.6` 的 `sem_open`/`sem_wait`/`sem_post`/`sem_close`/`sem_unlink`，用 `/ipc_demo_ready`、`/ipc_demo_read` 两个信号量完成“写一条→等读一条”的握手；sender 负责创建与清理，`sem_wait` 循环处理 EINTR；sender 连续发 5 条 `这是第 i 条数据` |
+
+运行方式：
+
+```bash
+cd modern-cpp-learning/python
+
+python3 pipe_demo.py
+
+# 命名管道（终端 A 跑 recv，终端 B 跑 send）
+mkfifo my_fifo
+python3 recv.py
+python3 send.py
+rm -f my_fifo
+
+# 共享内存（终端 A 跑 reader，终端 B 跑 writer）
+python3 reader.py
+python3 writer.py
+
+# 共享内存 + 信号量（先起 sender，它会创建共享内存和信号量；再起 receiver）
+python3 03_semaphore/sender.py
+python3 03_semaphore/receiver.py
+```
