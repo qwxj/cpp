@@ -22,6 +22,8 @@ add_executable(select_demo 02_io_multiplexing/select_demo.cpp)
 add_executable(poll_demo 02_io_multiplexing/poll_demo.cpp)
 add_executable(epoll_server 02_io_multiplexing/epoll_server.cpp)
 add_executable(epoll_server_et 02_io_multiplexing/epoll_server_et.cpp)
+add_executable(nonblocking_demo 03_epoll_modes/nonblocking_demo.cpp)
+add_executable(epollout_demo 03_epoll_modes/epollout_demo.cpp)
 
 
 foreach(SOURCE ${SOURCES})
