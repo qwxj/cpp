@@ -20,6 +20,8 @@ add_executable(tcp_server 01_socket/tcp_server.cpp)
 add_executable(tcp_client 01_socket/tcp_client.cpp)
 add_executable(select_demo 02_io_multiplexing/select_demo.cpp)
 add_executable(poll_demo 02_io_multiplexing/poll_demo.cpp)
+add_executable(epoll_server 02_io_multiplexing/epoll_server.cpp)
+add_executable(epoll_server_et 02_io_multiplexing/epoll_server_et.cpp)
 
 
 foreach(SOURCE ${SOURCES})
