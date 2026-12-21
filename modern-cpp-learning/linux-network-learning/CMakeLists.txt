@@ -26,6 +26,8 @@ add_executable(nonblocking_demo 03_epoll_modes/nonblocking_demo.cpp)
 add_executable(epollout_demo 03_epoll_modes/epollout_demo.cpp)
 add_executable(epoll_send_buffer 03_epoll_modes/epoll_send_buffer.cpp)
 add_executable(epoll_mod_demo 03_epoll_modes/epoll_mod_demo.cpp)
+add_executable(epoll_et 03_epoll_modes/epoll_et.cpp)
+add_executable(epoll_lt 03_epoll_modes/epoll_lt.cpp)
 
 
 
