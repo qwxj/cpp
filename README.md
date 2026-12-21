@@ -83,6 +83,17 @@ cmake --build build --target tcp_server tcp_client select_demo poll_demo epoll_s
 ./build/linux-network-learning/select_demo     # 其余同理
 ```
 
+#### 学习要点：LT / ET 与 I/O 多路复用
+
+- **epoll 水平触发（LT）**：读一次，如果还有数据没读完，事件会再次触发，程序下次循环再读。
+- **epoll 边缘触发（ET）**：事件只在状态变化时触发一次，需要自己在一次事件处理中循环读，直到把内核里的数据读空（读到 `EAGAIN`）才退出当前事件处理。
+- **ET 必须配非阻塞 I/O**：循环读时最后必然遇到“没有数据可读”，若是阻塞 I/O，读操作会卡住，导致当前线程阻塞在事件处理里。
+- **select / poll / epoll 的区别**：
+  - 三者都是“注册关注的 fd，事件就绪时唤醒”。
+  - `select` 传入关注的 fd 集合（`fd_set`），每次调用要把集合从用户态拷入内核，受 `FD_SETSIZE` 限制；返回后还要遍历所有 fd 逐个检查。
+  - `poll` 用 `pollfd` 数组管理 fd 集合，没有 `FD_SETSIZE` 限制，但同样每次全量传入并遍历。
+  - `epoll` 把 fd 一次性注册进内核的 epoll 实例，事件触发时 `epoll_wait` 只返回就绪的 fd 和事件，无需遍历全部连接，因此连接数多时效率更高。
+
 ### modern-cpp-learning/python/（Python 进程间通信）
 
 用 Python 练习 Linux 进程间通信（IPC），不参与 CMake 构建，直接用 `python3` 运行。
