@@ -60,7 +60,7 @@ Linux 下 socket 与 I/O 多路复用的学习代码，位于 `modern-cpp-learni
 
 | 文件 | 内容 |
 |---|---|
-| `CMakeLists.txt` | 构建脚本：C++17、`-Wall -Wextra -O0 -g`；已登记 6 个可执行目标：`tcp_server`、`tcp_client`、`select_demo`、`poll_demo`、`epoll_server`、`epoll_server_et` |
+| `CMakeLists.txt` | 构建脚本：C++17、`-Wall -Wextra -O0 -g`；已登记 12 个可执行目标：`tcp_server`、`tcp_client`、`select_demo`、`poll_demo`、`epoll_server`、`epoll_server_et`、`nonblocking_demo`、`epollout_demo`、`epoll_send_buffer`、`epoll_mod_demo`、`epoll_et`、`epoll_lt` |
 | `01_socket/tcp_protocol.h` | 应用层消息协议：`send_all`/`recv_all` 循环收发、处理 EINTR 与短读写；`send_message`/`recv_message` 用 4 字节大端长度头 + 消息体，解决 TCP 粘包/半包，并限制最大长度防越界 |
 | `01_socket/tcp_server.cpp` | 阻塞式 TCP 服务端：socket → bind(8080) → listen(5) → accept 循环；每个连接循环 `recv_message`，收到后回 `"Server received"` |
 | `01_socket/tcp_client.cpp` | TCP 客户端：connect 127.0.0.1:8080，依次发送 `temperature=25`、`humidity=60`，并读取服务端响应 |
@@ -69,7 +69,12 @@ Linux 下 socket 与 I/O 多路复用的学习代码，位于 `modern-cpp-learni
 | `02_io_multiplexing/poll_demo.cpp` | poll 多路复用：`pollfd` 数组动态增删，处理 POLLIN 与异常事件，断开后从数组删除 |
 | `02_io_multiplexing/epoll_server.cpp` | epoll 水平触发（LT）：`epoll_create1`/`epoll_ctl`/`epoll_wait`；监听 socket 与客户端都注册 EPOLLIN，客户端带 EPOLLIN 与 EPOLLRDHUP，并处理 EPOLLERR/EPOLLHUP/EPOLLRDHUP |
 | `02_io_multiplexing/epoll_server_et.cpp` | epoll 边缘触发（ET）：`set_nonblocking` 把 socket 设为非阻塞，监听 socket 用 EPOLLIN 与 EPOLLET 并在 accept 循环里读到 EAGAIN，客户端同样 ET 循环 recv |
-| `03_epoll_modes/epoll_lt.cpp`、`epoll_et.cpp` | 空文件（待写） |
+| `03_epoll_modes/nonblocking_demo.cpp` | 非阻塞 socket：`fcntl` + `O_NONBLOCK` 设置服务端/客户端 socket，无数据可读时 `recv` 立即返回 `EAGAIN`/`EWOULDBLOCK` 而不是阻塞 |
+| `03_epoll_modes/epollout_demo.cpp` | 注册 `EPOLLOUT \| EPOLLET` 观察可写事件何时触发，触发一次后 `EPOLL_CTL_DEL` 移除，避免可写事件反复打印 |
+| `03_epoll_modes/epoll_send_buffer.cpp` | 非阻塞发送与内核发送缓冲区：`send` 返回 `EAGAIN` 说明内核发送缓冲区已满，注册 `EPOLLOUT` 等可写后再继续发，全部发完移除注册 |
+| `03_epoll_modes/epoll_mod_demo.cpp` | 用 `epoll_ctl(EPOLL_CTL_MOD)` 动态修改关注事件：有数据待发时加上 `EPOLLOUT`，发送完成去掉 `EPOLLOUT`；配合非阻塞 `accept4` 与 ET 事件循环 |
+| `03_epoll_modes/epoll_lt.cpp` | epoll 水平触发（LT）对比示例：监听与客户端都只注册 `EPOLLIN`，每次事件读一次，若还有数据内核会继续触发 |
+| `03_epoll_modes/epoll_et.cpp` | epoll 边缘触发（ET）对比示例：注册 `EPOLLIN \| EPOLLET`，非阻塞 `accept4` 循环，`recv` 循环读直到 `EAGAIN` 才结束本次事件处理 |
 | `04_event_notification/eventfd_demo.cpp`、`timerfd_demo.cpp`、`signal_demo.cpp` | 空文件（待写） |
 | `05_tcp_epoll_server/main.cpp`、`server.cpp`、`server.h` | 空文件（待写） |
 
